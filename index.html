@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Calendar-App</title>
+<style>
+  /* ========== Design Tokens ========== */
+  :root{
+    --bg: #0b0f19;
+    --surface: #121829;
+    --surface-2: #0e1526;
+    --text: #e9eef7;
+    --muted: #9aa7bd;
+    --ring: #5162ff;
+    --grid: #1b2339;
+    --accent-1:#ff6b6b;
+    --accent-2:#ffd166;
+    --accent-3:#06d6a0;
+    --accent-4:#4cc9f0;
+    --radius: 14px;
+    --shadow: 0 12px 40px rgba(0,0,0,.35);
+    font-family: ui-sans-serif, system-ui, Segoe UI, Roboto, Inter, Arial;
+  }
+
+  /* ========== Page ========== */
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1200px 600px at -10% -10%, #1a2240 0%, transparent 60%),
+      radial-gradient(1200px 600px at 110% 10%, #162046 0%, transparent 60%),
+      var(--bg);
+    color:var(--text);
+  }
+
+  .wrap{
+    max-width: 1120px;
+    margin: 28px auto;
+    padding: 0 18px;
+  }
+
+  /* ========== Header ========== */
+  .bar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:16px;
+  }
+
+  .brand{
+    display:flex; gap:14px; align-items:center;
+  }
+  .brand__logo{
+    width:48px; height:48px; border-radius:12px;
+    background: conic-gradient(from 140deg, #6ee7b7, #60a5fa, #a78bfa, #6ee7b7);
+    box-shadow: var(--shadow);
+    display:grid; place-items:center;
+    color:#0b1020; font-weight:800; letter-spacing:.5px;
+  }
+  .brand__text{ line-height:1.1 }
+  .brand__title{ margin:0; font-size:18px }
+  .brand__sub{ margin:2px 0 0; color:var(--muted); font-size:13px }
+
+  .chip{
+    background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+    border:1px solid rgba(255,255,255,.06);
+    padding:10px 14px; border-radius:999px;
+    display:flex; align-items:center; gap:8px;
+    color:var(--muted);
+  }
+  .dot{ width:8px; height:8px; border-radius:50%; background:var(--ring); box-shadow:0 0 0 3px rgba(81,98,255,.18)}
+
+  /* ========== Calendar Shell ========== */
+  .cal{
+    background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01));
+    border: 1px solid rgba(255,255,255,.06);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow:hidden;
+  }
+
+  .cal__head{
+    display:grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap:1px;
+    background: var(--grid);
+  }
+  .cal__weekday{
+    background: var(--surface-2);
+    text-align:center;
+    padding:12px 6px;
+    font-weight:700;
+    font-size:12px;
+    color: var(--muted);
+    letter-spacing:.5px;
+    text-transform:uppercase;
+  }
+
+  .cal__grid{
+    display:grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap:1px;
+    background: var(--grid);
+  }
+
+  .day{
+    background: var(--surface);
+    min-height: 120px;
+    padding:10px;
+    position:relative;
+    transition: transform .12s ease, background .2s ease;
+  }
+  .day:hover{ transform: translateY(-2px); background:#151d34 }
+
+  .day__num{
+    position:absolute; top:8px; right:10px;
+    font-size:12px; font-weight:800; color:var(--muted);
+  }
+
+  .day--muted{ opacity:.45 }
+  .day--today{
+    outline:2px solid rgba(81,98,255,.45);
+    outline-offset:-2px;
+    background: linear-gradient(180deg, rgba(81,98,255,.10), rgba(81,98,255,.02));
+  }
+
+  /* ========== Event Badges ========== */
+  .stack{ margin-top:26px; display:flex; flex-direction:column; gap:6px }
+  .pill{
+    display:flex; align-items:center; gap:8px;
+    padding:6px 8px;
+    border-radius:8px; font-size:12px; font-weight:700;
+    color:#0a1222; max-width:100%;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .pill--r{ background: var(--accent-1) }
+  .pill--y{ background: var(--accent-2) }
+  .pill--g{ background: var(--accent-3) }
+  .pill--b{ background: var(--accent-4) }
+
+  .tag{
+    font-weight:900; font-size:10px; letter-spacing:.6px;
+    padding:2px 6px; border-radius:999px;
+    background: rgba(0,0,0,.18);
+    color:#f1f5ff;
+  }
+
+  /* ========== Footer Legend ========== */
+  .legend{
+    display:flex; flex-wrap:wrap; gap:10px; padding:16px;
+    color:var(--muted); font-size:12px;
+  }
+  .legend__item{
+    display:flex; align-items:center; gap:8px;
+    background:rgba(255,255,255,.03); padding:8px 10px; border-radius:999px;
+  }
+  .swatch{ width:12px; height:12px; border-radius:3px }
+  .swatch--r{ background:var(--accent-1) }
+  .swatch--y{ background:var(--accent-2) }
+  .swatch--g{ background:var(--accent-3) }
+  .swatch--b{ background:var(--accent-4) }
+
+  /* ========== Responsive ========== */
+  @media (max-width: 900px){
+    .day{ min-height: 104px }
+  }
+  @media (max-width: 600px){
+    .day{ min-height: 90px; padding:8px }
+    .stack{ margin-top:22px }
+    .brand__sub{ display:none }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Top bar -->
+    <div class="bar">
+      <div class="brand">
+        <div class="brand__logo">CAL</div>
+        <div class="brand__text">
+          <h1 class="brand__title">CALENDER</h1>
+          <p class="brand__sub">Master Your Minutes, Live Your Dreams</p>
+        </div>
+      </div>
+
+      <div class="chip">
+        <span class="dot"></span>
+        <span>November 2025</span>
+      </div>
+    </div>
+
+    <!-- Calendar -->
+    <section class="cal" aria-label="Calendar month view">
+      <!-- Weekday header -->
+      <div class="cal__head">
+        <div class="cal__weekday">Sun</div>
+        <div class="cal__weekday">Mon</div>
+        <div class="cal__weekday">Tue</div>
+        <div class="cal__weekday">Wed</div>
+        <div class="cal__weekday">Thu</div>
+        <div class="cal__weekday">Fri</div>
+        <div class="cal__weekday">Sat</div>
+      </div>
+
+      <!-- Month grid (example: November 2025 layout) -->
+      <div class="cal__grid">
+        <!-- Row 1 -->
+        <div class="day day--muted"><span class="day__num">26</span></div>
+        <div class="day day--muted"><span class="day__num">27</span></div>
+        <div class="day day--muted"><span class="day__num">28</span></div>
+        <div class="day day--muted"><span class="day__num">29</span></div>
+        <div class="day"><span class="day__num">30</span></div>
+        <div class="day"><span class="day__num">31</span></div>
+        <div class="day"><span class="day__num">1</span>
+          <div class="stack">
+            <div class="pill pill--g"><span class="tag">ALL DAY</span>Festival Prep</div>
+          </div>
+        </div>
+
+        <!-- Row 2 -->
+        <div class="day"><span class="day__num">2</span></div>
+        <div class="day"><span class="day__num">3</span></div>
+        <div class="day"><span class="day__num">4</span></div>
+        <div class="day"><span class="day__num">5</span>
+          <div class="stack">
+            <div class="pill pill--r"><span class="tag">09:30</span>Team Sync</div>
+            <div class="pill pill--b"><span class="tag">11:00</span>Design Review</div>
+          </div>
+        </div>
+        <div class="day"><span class="day__num">6</span></div>
+        <div class="day"><span class="day__num">7</span></div>
+        <div class="day"><span class="day__num">8</span></div>
+
+        <!-- Row 3 -->
+        <div class="day"><span class="day__num">9</span></div>
+        <div class="day"><span class="day__num">10</span></div>
+        <div class="day"><span class="day__num">11</span></div>
+        <div class="day"><span class="day__num">12</span>
+          <div class="stack">
+            <div class="pill pill--y"><span class="tag">16:00</span>Dentist</div>
+          </div>
+        </div>
+        <div class="day"><span class="day__num">13</span></div>
+        <div class="day"><span class="day__num">14</span></div>
+        <div class="day"><span class="day__num">15</span></div>
+
+        <!-- Row 4 -->
+        <div class="day"><span class="day__num">16</span></div>
+        <div class="day"><span class="day__num">17</span></div>
+        <div class="day"><span class="day__num">18</span>
+          <div class="stack">
+            <div class="pill pill--b"><span class="tag">11:00</span>Release v1.2</div>
+          </div>
+        </div>
+        <div class="day"><span class="day__num">19</span></div>
+        <div class="day"><span class="day__num">20</span></div>
+        <div class="day"><span class="day__num">21</span></div>
+        <div class="day"><span class="day__num">22</span></div>
+
+        <!-- Row 5 -->
+        <div class="day"><span class="day__num">23</span></div>
+        <div class="day"><span class="day__num">24</span></div>
+        <div class="day"><span class="day__num">25</span>
+          <div class="stack">
+            <div class="pill pill--g"><span class="tag">07:00</span>Yoga</div>
+          </div>
+        </div>
+        <div class="day day--today"><span class="day__num">26</span></div>
+        <div class="day"><span class="day__num">27</span></div>
+        <div class="day"><span class="day__num">28</span></div>
+        <div class="day"><span class="day__num">29</span></div>
+
+        <!-- Row 6 -->
+        <div class="day"><span class="day__num">30</span></div>
+        <div class="day day--muted"><span class="day__num">1</span></div>
+        <div class="day day--muted"><span class="day__num">2</span></div>
+        <div class="day day--muted"><span class="day__num">3</span></div>
+        <div class="day day--muted"><span class="day__num">4</span></div>
+        <div class="day day--muted"><span class="day__num">5</span></div>
+        <div class="day day--muted"><span class="day__num">6</span></div>
+      </div>
+
+      <!-- Legend -->
+      <div class="legend" aria-label="Event color legend">
+        <div class="legend__item"><span class="swatch swatch--r"></span><span>Meetings</span></div>
+        <div class="legend__item"><span class="swatch swatch--b"></span><span>Releases</span></div>
+        <div class="legend__item"><span class="swatch swatch--g"></span><span>Personal</span></div>
+        <div class="legend__item"><span class="swatch swatch--y"></span><span>Appointments</span></div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
